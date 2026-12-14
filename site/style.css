@@ -179,3 +179,16 @@ progress::-moz-progress-bar{background:#86e5c0}
 .decision{display:grid;gap:12px;margin-top:12px}
 .decision .go{justify-content:center;text-align:center}
 button:disabled{cursor:wait;opacity:.7}
+.gallery{margin:18px 0}
+.gallery>p{font-size:14px;color:#455e63}
+.pair{margin:16px 0;border-top:1px solid var(--rule);padding-top:12px}
+.pictures{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+figure{margin:0}
+.shot{background:url(rooms.jpg);background-size:202% 303%;aspect-ratio:3/2;border-radius:9px}
+.r0{background-position-y:0%}.r1{background-position-y:50%}.r2{background-position-y:100%}
+.c0{background-position-x:0%}.c1{background-position-x:100%}
+figcaption{font-size:14px;color:#455e63}
+.pair details{padding:0}
+.pair summary{padding:12px 0;color:#006657;font-weight:600}
+.pair button,.gallery button,[data-report]{width:100%;margin-top:6px}
+.repair{padding:10px;background:#fff2d8;color:#713f0a}

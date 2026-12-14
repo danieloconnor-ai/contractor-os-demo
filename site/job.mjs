@@ -10,6 +10,8 @@ export const initial = () => ({step:0, rooms:2, version:1, approved:null,
   painted:0, signed:0, invoice:0, paid:0, closed:false, history:[]});
 export const cost = n => areas.slice(0,n).reduce((sum,r)=>sum+r.metres*rate,0);
 export const gbp = p => '£'+(p/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\.00$/,'');
+export const issues=['Missed patch','Uneven finish','Paint on trim'];
+export const isFeedback=a=>a==='acceptWork'||/^issue[0-2][0-2]$/.test(a);
 export function act(s,action){
   const room = areas[s.signed];
   const balance = s.invoice-s.paid;
@@ -18,7 +20,19 @@ export function act(s,action){
   if(s.closed) blocked('This job is closed. Start again to try another route.');
   if(s.pending && !['acceptOffice','keepOriginal'].includes(action))
     blocked('Wait for the client to choose a quote on their device.');
+  if(isFeedback(action)){
+    if(s.step!==5||s.accepted||s.defect)blocked('This job is not waiting for a client decision.');
+    if(action==='acceptWork')return next({accepted:true},'Client accepted all '+s.rooms+' rooms');
+    const index=Number(action[5]),reason=issues[Number(action[6])];
+    if(index>=s.rooms)blocked('Room outside approved scope.');
+    if((s.round||0)>=40)blocked('Practice limit reached. Start another job.');
+    const defect=areas[index].name+' · '+reason;
+    return next({defect,flagged:index,round:(s.round||0)+1},'Client requested a correction · '+defect);
+  }
   switch(action){
+    case 'correct':
+      if(!s.defect||s.step!==5)break;
+      return next({defect:null,corrected:s.defect},'Decorator corrected '+s.defect+' · returned for review');
     case 'request':
       if(s.step!==1 || s.version!==2) break;
       return next({pending:true},'Office proposed · waiting for the client');
@@ -60,6 +74,7 @@ export function act(s,action){
     case 'close':
       if(s.invoice && balance>0) blocked(gbp(balance)+' is still due. Record the outstanding amount before closing.');
       if(s.step!==5 || !s.invoice || balance!==0) break;
+      if(!s.accepted)blocked('Client acceptance is required before closing.');
       return next({closed:true},'Job closed · balance £0');
   }
   blocked('That action is unavailable at this stage. Follow the current step.');
@@ -67,6 +82,7 @@ export function act(s,action){
 
 export function roomStatus(job,i){
   if(i>=job.rooms) return 'Outside quote';
+  if(job.defect&&job.flagged===i)return 'Correction needed';
   if(i<job.signed) return 'Signed off';
   if(i<job.painted) return 'Awaiting sign-off';
   return 'Not started';

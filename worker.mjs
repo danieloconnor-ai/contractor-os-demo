@@ -1,4 +1,4 @@
-import {initial,act} from './site/job.mjs';
+import {initial,act,isFeedback} from './site/job.mjs';
 
 const origin='https://danieloconnor-ai.github.io';
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization,content-type',
@@ -7,7 +7,7 @@ const reply=(body={},status=200)=>Response.json(body,{status,headers});
 const hash=async key=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))),b=>b.toString(16).padStart(2,'0')).join('');
 
 export function validate(events){
- if(!Array.isArray(events)||events.length>16||events.some(e=>typeof e!=='string'))throw Error('Invalid actions');
+ if(!Array.isArray(events)||events.length>110||events.some(e=>typeof e!=='string'))throw Error('Invalid actions');
  return events.reduce(act,initial());
 }
 
@@ -25,7 +25,7 @@ export default {
   if(req.method!=='POST')return reply({},405);
   if(path==='/start'||path==='/sync'){
    if(path==='/start'&&!(await env.START_LIMIT.limit({key:req.headers.get('CF-Connecting-IP')||'demo'})).success)return reply({},429);
-   if(Number(req.headers.get('Content-Length')??Infinity)>512)return reply({},413);
+   if(Number(req.headers.get('Content-Length')??Infinity)>4096)return reply({},413);
    let events;
    try{events=await req.json();validate(events)}catch{return reply({},400)}
    const data=JSON.stringify(events);
@@ -40,7 +40,7 @@ export default {
    const current=await env.DB.prepare('SELECT events FROM sessions WHERE writer=? AND expires>?').bind(key,Date.now()).first();
    if(!current)return reply({},410);
    const additions=events.slice(JSON.parse(current.events).length);
-   if(additions.some(e=>e==='request'||decisions.includes(e)))return reply({},409);
+   if(additions.some(e=>e==='request'||decisions.includes(e)||(events.includes('request')&&isFeedback(e))))return reply({},409);
    if(JSON.parse(current.events).some((e,i)=>events[i]!==e))return reply({},409);
    const result=await env.DB.prepare('UPDATE sessions SET events=? WHERE writer=? AND events=? AND expires>?')
     .bind(data,key,current.events,Date.now()).run();
@@ -57,6 +57,20 @@ export default {
    const events=[...pending,path.slice(1)];
    const result=await env.DB.prepare('UPDATE sessions SET events=? WHERE approver=? AND expires>? AND events=?')
     .bind(JSON.stringify(events),key,Date.now(),waiting).run();
+   return result.meta.changes?reply({events}):reply({},409);
+  }
+  if(path==='/handover'){
+   if(Number(req.headers.get('Content-Length')??Infinity)>128)return reply({},413);
+   const input=await req.json().catch(()=>null);
+   if(typeof input?.action!=='string'||!isFeedback(input.action))return reply({},400);
+   const row=await env.DB.prepare('SELECT events FROM sessions WHERE approver=? AND expires>?').bind(key,Date.now()).first();
+   if(!row)return reply({},410);
+   const events=JSON.parse(row.events);
+   if(input.revision!==events.length)return reply({},409);
+   events.push(input.action);
+   try{validate(events)}catch{return reply({},409)}
+   const result=await env.DB.prepare('UPDATE sessions SET events=? WHERE approver=? AND expires>? AND events=?')
+    .bind(JSON.stringify(events),key,Date.now(),row.events).run();
    return result.meta.changes?reply({events}):reply({},409);
   }
   if(path==='/end'){

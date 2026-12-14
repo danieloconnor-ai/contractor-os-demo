@@ -30,6 +30,8 @@ for(const extra of [true,false]) for(const partial of [true,false]){
  state=act(state,'pay');
  assert.equal(state.paid,price);
  assert.throws(()=>act(state,'pay'));
+ assert.throws(()=>act(state,'close'),/acceptance/);
+ state=act(state,'acceptWork');
  assert.equal(act(state,'close').closed,true);
  assert.throws(()=>act(act(state,'close'),'close'));
  assert.equal(quote.approved,null);
@@ -46,7 +48,7 @@ test('Progress follows actual work and payments',()=>{
  state=['sign','paint','sign','invoice','half'].reduce(act,state);
  assert.equal(progress(state).billing,'£540 of £1,080 received');
  assert.equal(progress(act(state,'pay')).heading,'Paid in full');
- assert.equal(progress(act(act(state,'pay'),'close')).heading,'Job closed');
+ assert.equal(progress(act(act(act(state,'pay'),'acceptWork'),'close')).heading,'Job closed');
  assert.equal(progress(initial()).heading,'Work not started');
 });
 
@@ -101,6 +103,20 @@ test('Client key cannot publish or stop a session, updates cannot rewind, expiry
    const events=[...result.events,...Array(rooms).fill(['paint','sign']).flat(),'invoice'];
    assert.equal(validate(events).invoice,rooms===3?135000:108000);
    assert.equal((await call('sync',w,events)).status,200);
+   events.push('pay');
+   assert.equal((await call('sync',w,events)).status,200);
+   const send=(key,action,revision=events.length)=>call('handover',key,{action,revision});
+   assert.equal((await send(r,'acceptWork')).status,410);
+   assert.equal((await send(w,'acceptWork')).status,410);
+   assert.equal((await call('sync',w,[...events,'acceptWork','close'])).status,409);
+   if(rooms===2)assert.equal((await send(approver,'issue20')).status,409);
+   assert.equal((await send(approver,'issue10')).status,200);
+   assert.equal((await send(approver,'acceptWork')).status,409);
+   events.push('issue10','correct');
+   assert.equal((await call('sync',w,events)).status,200);
+   assert.equal((await send(approver,'acceptWork',events.length-2)).status,409);
+   assert.equal((await send(approver,'acceptWork')).status,200);
+   assert.equal((await call('sync',w,[...events,'acceptWork','close'])).status,200);
    await call('end',w);
    assert.equal((await call('review',approver)).status,410);
   }
@@ -121,7 +137,7 @@ test('Client sees the change and the next responsible role',()=>{
  assert.match(update(act(work,'sign'))[1],/decorator.*office/);
  const half=['sign','paint','sign','invoice','half'].reduce(act,work);
  assert.match(update(half)[1],/£675/);
- assert.equal(update(act(half,'pay'))[0],'Paid in full');
+ assert.equal(update(act(half,'pay'))[0],'Final inspection');
 });
 
 test('Pending office proposal blocks solo approval, work and invoicing',()=>{
@@ -133,4 +149,20 @@ test('Pending office proposal blocks solo approval, work and invoicing',()=>{
  assert.throws(()=>run('survey','add','acceptOffice'));
  assert.equal(roomStatus(act(pending,'keepOriginal'),2),'Outside quote');
  assert.equal(roomStatus(act(pending,'acceptOffice'),2),'Not started');
+});
+
+import {report,photos} from './site/handover.mjs';
+test('Completion report requires acceptance after the last correction',()=>{
+ const paid=run('survey','approve1','paint','sign','paint','sign','invoice','pay');
+ assert.throws(()=>report(paid));
+ assert.doesNotMatch(photos(paid),/Office/);
+ const flagged=act(paid,'issue01');
+ assert.throws(()=>act(flagged,'acceptWork'));
+ assert.equal(update(flagged)[0],'Correction requested');
+ const fixed=act(flagged,'correct');
+ assert.equal(update(fixed)[0],'Check the correction');
+ assert.throws(()=>act(fixed,'close'));
+ const closed=act(act(fixed,'acceptWork'),'close');
+ assert.match(report(closed),/Reception · Uneven finish/);
+ assert.match(report(closed),/£1,080/);
 });

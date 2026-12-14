@@ -118,15 +118,17 @@ export async function invite(){
  return url.href;
 }
 
-export function followDecision(onDecision,onDelay){
+export function followDecision(onDecision,onDelay,handover=false){
  const active=session;
+ const cursor=events.length;
+ if(!active)return;
  async function poll(){
   if(active!==session)return;
   try{
    const result=await request('view',active.reader);
    if(active!==session)return;
-   const decision=result.events[3];
-   if(['acceptOffice','keepOriginal'].includes(decision)){
+   const decision=result.events[handover?cursor:3];
+   if(handover?Boolean(decision):['acceptOffice','keepOriginal'].includes(decision)){
     events=result.events;
     onDecision(decision);
     return;

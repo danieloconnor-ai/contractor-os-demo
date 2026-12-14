@@ -2,7 +2,7 @@ import {areas,roomStatus,gbp,cost} from './job.mjs';
 
 export function plan(job){
  const rooms=areas.map((room,i)=>{
-  const state=i>=job.rooms?'out':i<job.signed?'signed':i<job.painted?'waiting':'';
+  const state=job.defect&&job.flagged===i?'waiting':i>=job.rooms?'out':i<job.signed?'signed':i<job.painted?'waiting':'';
   const label=job.approved||i>=job.rooms?roomStatus(job,i):room.metres+' m²';
   return '<div class="'+state+'">'+room.name+'<small>'+label+'</small></div>';
  });
@@ -23,6 +23,10 @@ export function update(job){
    return [signed?areas[signed-1].name+' signed off':'Quote approved','The decorator will paint the '+room.toLowerCase()+' next.'];
   case 3:return ['All rooms signed off','Accounts can issue the invoice for '+gbp(cost(rooms))+'.'];
   case 4:return [paid?gbp(paid)+' received':'Invoice issued','Accounts is waiting for '+gbp(invoice-paid)+(paid?' to settle the balance.':' in payment.')];
-  case 5:return ['Paid in full','The manager can now close the job.'];
+  case 5:
+   if(job.accepted)return ['Work accepted','The manager can now close the job.'];
+   if(job.defect)return ['Correction requested',job.defect+'. The decorator will return it for review.'];
+   if(job.corrected)return ['Check the correction',job.corrected+'. The decorator marked this fixed.'];
+   return ['Final inspection','The client can now check each room and accept the work or request a correction.'];
  }
 }
