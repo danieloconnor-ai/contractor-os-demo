@@ -49,3 +49,41 @@ test('Progress follows actual work and payments',()=>{
  assert.equal(progress(act(act(state,'pay'),'close')).heading,'Job closed');
  assert.equal(progress(initial()).heading,'Work not started');
 });
+
+import {validate} from './worker.mjs';
+test('Only valid fictional action sequences may be shared',()=>{
+ assert.equal(validate(['survey','add','approve2','paint']).painted,1);
+ for(const invalid of [null,{},['paint'],['survey','add','approve1'],['survey','approve1','sign'],['custom text'],Array(17).fill('sign')]){
+  assert.throws(()=>validate(invalid));
+ }
+});
+
+import worker from './worker.mjs';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+test('Client key cannot publish or stop a session, updates cannot rewind, expiry clears access',async()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec(readFileSync('schema.sql','utf8'));
+ const env={START_LIMIT:{limit:()=>({success:true})},DB:{prepare(sql){
+  const statement=db.prepare(sql);
+  return {bind:(...args)=>({first:()=>statement.get(...args),run:()=>({meta:statement.run(...args)})})};
+ }}};
+ async function call(route,key='',events=[]){
+  const body=JSON.stringify(events);
+  return worker.fetch(new Request('https://example.org/'+route,{method:'POST',body,
+   headers:{origin:'https://danieloconnor-ai.github.io',authorization:key,'content-length':String(body.length)}}),env);
+ }
+ try{
+  const {reader,writer}=await (await call('start')).json();
+  assert.notEqual(reader,writer);
+  assert.equal((await call('sync',reader,['survey'])).status,410);
+  await call('end',reader);
+  assert.equal((await call('sync',writer,['survey'])).status,200);
+  assert.equal((await call('sync',writer,[])).status,409);
+  assert.deepEqual((await (await call('view',reader)).json()).events,['survey']);
+  db.exec('UPDATE sessions SET expires=0');
+  assert.equal((await call('view',reader)).status,410);
+  await worker.scheduled(null,env);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n,0);
+ }finally{db.close()}
+});

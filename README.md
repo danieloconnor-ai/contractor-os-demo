@@ -12,13 +12,21 @@ A client adds an office after the quote is drafted. Which price can accounts use
 
 I built this standalone example to show how a contractor can keep a change in scope visible through to payment. The interface passes choices to a small state machine. A rejected choice explains what is missing without advancing the job. Integer pence keep the calculations exact for the example rates.
 
-All records are fictional. Refresh resets the exercise. Role changes simulate handovers in one browser. There is no authentication, database, AI decision, real invoice or payment here. A live system would enforce permissions and revisions on the server, persist the event history and reconcile receipts with the payment provider.
+All records are fictional. Refresh resets the exercise. Role changes simulate handovers in one browser. The default walkthrough needs no account or database. Sharing is optional and uses a temporary cloud session. A live system would enforce permissions and revisions on the server, persist the event history and reconcile receipts with the payment provider.
 
 ## Run locally
 
-Use Node 22 or newer for tests and Python 3 for local serving. No package install is needed.
+Use Node 24 or newer for tests and Python 3 for local serving. No package install is needed.
 
     node --test job.test.mjs
     python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 
 Open http://127.0.0.1:8000/ and try the sequence above or approve two rooms and pay in full.
+
+## Watch on a second device
+
+Open **Watch this job on a second device** and select **Start live client view**. Copy the link to a phone or open the client view in a second tab. Leave the original tab open and make decisions there. The client checks for changes every four seconds while visible. Try signing off Reception and marking the Studio painted. The client should see one room signed off and the other awaiting inspection.
+
+The client link is read-only. Anyone with the link can see this fictional session. End sharing to revoke it. Refreshing the operator page loses control of that session. Links expire after 30 minutes and expired records are cleared on an hourly schedule.
+
+The optional Cloudflare Worker replays a bounded list of fictional actions before accepting each update. Separate random read and write keys are stored as hashes in D1. The reader key travels in the URL fragment and the writer key stays in memory. This is a portfolio simulation with no real accounts, invoices or transactions. GitHub Pages publishes the site only. The Worker is deployed separately using the schema in schema.sql. Local walkthroughs work offline once loaded, and live sharing requires the deployed Pages origin.

@@ -124,3 +124,15 @@ progress::-moz-progress-bar{background:#86e5c0}
 #progress>div{gap:6px}
 .line strong{text-align:right}
 }
+#sharing{padding:0 16px;background:#e2f2eb;border:1px solid #b3d8c9;border-radius:12px;margin-bottom:20px}
+#sharing summary{color:#00584b;font-weight:600;padding:12px 0}
+#sharing[open]{padding-bottom:12px}
+#sharing p{margin:0 0 10px}
+#sharing #connection:not(:empty){margin:10px 0 0;font-weight:600}
+#sharing [hidden]{display:none}
+#url{display:block;width:100%;margin:6px 0;padding:12px;font:inherit;border:1px solid #93afa8;border-radius:8px}
+.tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.money{margin-top:24px}
+#snapshot #record li:first-child:before{background:#007261}
+#snapshot #record li:not(:first-child):before{background:#b2ccc3}
+@media(max-width:480px){#sharing summary{font-size:14px}#sharing{padding:0 10px;margin-bottom:14px}}

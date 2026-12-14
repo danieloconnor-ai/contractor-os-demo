@@ -1,3 +1,4 @@
+import {record,resetShare} from './share.mjs';
 import {initial,act,areas,rate,stages,cost,gbp,roomStatus,progress} from './job.mjs';
 const $=id=>document.getElementById(id);
 let job=initial();
@@ -52,14 +53,14 @@ $('task').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const action=b.dataset.action;
   if(e.detail>1)return;
-  if(action==='restart')job=initial();
+  if(action==='restart'){resetShare();job=initial();}
   else{
-    try{job=act(job,action)}
+    try{job=act(job,action);record(action)}
     catch(error){$('notice').textContent=error.message;$('notice').scrollIntoView({block:'nearest'});return}
   }
   draw(true);
 });
 const modal=document.querySelector('dialog');
 $('reset').onclick=()=>{modal.returnValue='';modal.showModal()};
-modal.onclose=()=>{if(modal.returnValue==='reset'){job=initial();draw(true)}};
+modal.onclose=()=>{if(modal.returnValue==='reset'){resetShare();job=initial();draw(true)}};
 draw();

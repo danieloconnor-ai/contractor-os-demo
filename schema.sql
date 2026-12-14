@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS sessions (
+ reader TEXT PRIMARY KEY, writer TEXT UNIQUE NOT NULL,
+ events TEXT NOT NULL, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS expiry ON sessions(expires);

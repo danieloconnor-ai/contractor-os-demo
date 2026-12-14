@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Run a fictional decorating job from survey to final receipt. Try an outdated quote or a partial payment and see what stops the handover.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://contractor-progress.danieloconnor1778.workers.dev; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta property="og:title" content="Contractor OS · Run a decorating job">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://danieloconnor-ai.github.io/contractor-os-demo/">
@@ -17,11 +17,21 @@
 <body>
 <header><div class="wrap bar"><div class="logo"><i aria-hidden="true"></i>Contractor <b>OS</b></div><button id="reset">Start again</button></div></header>
 <main class="wrap">
-<div class="intro"><div><p class="label">Interactive walkthrough</p><h1>Rowan House</h1></div><p><strong>Run one job from quote to payment.</strong> Switch roles to approve the price, paint and inspect each room, then collect payment. It’s practice only. Nothing is sent or charged.</p></div>
+<div class="intro"><div><p class="label">Interactive walkthrough</p><h1>Rowan House</h1></div><p><strong>Run one job from quote to payment.</strong> Switch roles to approve the price, paint and inspect each room, then collect payment. It’s practice only. No real invoices or payments.</p></div>
+<details id="sharing">
+<summary>Watch this job on a second device</summary>
+<p>Start a link, then send it to your phone. Make decisions here and watch the rooms, inspections and payments change there. Anyone with the link can view this fictional job for 30 minutes.</p>
+<button class="go" id="share">Start live client view</button>
+<div id="linkBox" hidden>
+<label for="url">Read-only client link</label><input id="url" type="text" readonly>
+<div class="tools"><button id="copy">Copy link</button><a id="open" target="_blank" rel="noopener noreferrer">Open client view ↗</a><button id="end">End sharing</button></div>
+</div>
+<p id="connection" role="status"></p>
+</details>
 <ol role="list" id="rail" aria-label="Walkthrough steps"></ol>
 <div class="layout"><section id="task" aria-labelledby="question"></section><aside aria-label="Job record"><div id="plan"></div><div id="record"></div></aside></div>
 <noscript>Enable JavaScript to run this fictional job.</noscript>
-<details><summary>How this demo works</summary><p>I built this example to show what happens when a job changes hands. Try adding the office, approving the original price, or closing with a balance due. Every step runs in this tab. Refreshing clears the job. The roles illustrate responsibilities and don’t sign you in. Prices are illustrative and exclude VAT.</p></details>
+<details><summary>How this demo works</summary><p>I built this example to show what happens when a job changes hands. Try adding the office, approving the original price, or closing with a balance due. By default the job runs locally. Starting a client link stores fictional actions on Cloudflare. Refreshing clears your controls. The last shared view stays available until expiry unless you end sharing. The roles illustrate responsibilities and don’t sign you in. Prices are illustrative and exclude VAT.</p></details>
 </main>
 <footer class="wrap"><span>Daniel O’Connor</span><a href="https://github.com/danieloconnor-ai/contractor-os-demo">View source</a><a href="https://www.linkedin.com/in/danieloconnor-ai/">LinkedIn ↗</a></footer>
 <dialog aria-labelledby="confirm"><h2 id="confirm">Start this job again?</h2><p>This clears your choices and the job record.</p><form method="dialog"><button>Keep working</button><button value="reset" class="go">Start again</button></form></dialog>
