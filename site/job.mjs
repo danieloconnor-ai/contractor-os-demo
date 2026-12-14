@@ -1,0 +1,49 @@
+// All amounts are fictional, in integer pence. No tax or payment processing.
+export const areas = [
+  {name:'Reception', metres:36},
+  {name:'Studio', metres:24},
+  {name:'Office', metres:15}
+];
+export const rate = 1800;
+export const stages = ['Survey','Quote','Delivery','Invoice','Receipt','Close'];
+export const initial = () => ({step:0, rooms:2, version:1, approved:null,
+  signed:0, invoice:0, paid:0, closed:false, history:[]});
+export const cost = n => areas.slice(0,n).reduce((sum,r)=>sum+r.metres*rate,0);
+export const gbp = p => '£'+(p/100).toFixed(2).replace(/\.00$/,'');
+export function act(s,action){
+  const room = areas[s.signed];
+  const balance = s.invoice-s.paid;
+  const next = (changes,entry) => ({...s,...changes,history:[...s.history,entry]});
+  const blocked = reason => {throw new Error(reason)};
+  if(s.closed) blocked('This job is closed. Start again to try another route.');
+  switch(action){
+    case 'survey':
+      if(s.step===0) return next({step:1},'Survey recorded · Reception and Studio');
+      break;
+    case 'add':
+      if(s.step===1 && s.rooms===2)
+        return next({rooms:3,version:2},'Office added · quote 1 superseded');
+      break;
+    case 'approve1': case 'approve2':
+      if(s.step!==1) break;
+      if(action!=='approve'+s.version) blocked('Quote 1 leaves out the office. Review the extra £270 and approve quote 2 to include all three rooms.');
+      return next({approved:s.version,step:2},'Quote '+s.version+' approved · '+gbp(cost(s.rooms)));
+    case 'sign':
+      if(s.step!==2 || s.approved!==s.version || s.signed>=s.rooms) break;
+      return next({signed:s.signed+1,step:s.signed+1===s.rooms?3:2},room.name+' signed off');
+    case 'invoice':
+      if(s.step===2) blocked(room.name+' still needs sign-off. Finish the room checks before invoicing.');
+      if(s.step!==3 || s.signed!==s.rooms || s.approved!==s.version) break;
+      return next({invoice:cost(s.rooms),step:4},'Invoice issued · '+gbp(cost(s.rooms)));
+    case 'half': case 'pay':{
+      if(s.step!==4 || balance<=0 || (action==='half' && s.paid)) break;
+      const amount=action==='half'?balance/2:balance;
+      return next({paid:s.paid+amount,step:amount===balance?5:4},'Receipt recorded · '+gbp(amount));
+    }
+    case 'close':
+      if(s.invoice && balance>0) blocked(gbp(balance)+' is still due. Record the outstanding amount before closing.');
+      if(s.step!==5 || !s.invoice || balance!==0) break;
+      return next({closed:true},'Job closed · balance £0');
+  }
+  blocked('That action is unavailable at this stage. Follow the current step.');
+}

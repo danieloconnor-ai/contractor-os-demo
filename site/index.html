@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Run a fictional decorating job from survey to final receipt. Try an outdated quote or a partial payment and see what stops the handover.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="Contractor OS · Run a decorating job">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://danieloconnor-ai.github.io/contractor-os-demo/">
+<meta property="og:description" content="Add an office to the quote. Can you get every room signed off and the invoice paid? Try this fictional job in your browser.">
+<meta property="og:image" content="https://danieloconnor-ai.github.io/contractor-os-demo/preview.png">
+<meta property="og:image:alt" content="Rowan House survey and room plan">
+<title>Contractor OS · Daniel O’Connor</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header><div class="wrap bar"><div class="logo"><i aria-hidden="true"></i>Contractor <b>OS</b></div><button id="reset">Start again</button></div></header>
+<main class="wrap">
+<div class="intro"><div><p class="label">Fictional job &nbsp; / &nbsp; 014</p><h1>Rowan House</h1></div><p>Take a decorating job from survey to payment. You’ll switch roles as you go. Nothing is sent or charged.</p></div>
+<ol role="list" id="rail" aria-label="Job progress"></ol>
+<div class="layout"><section id="task" aria-labelledby="question"></section><aside aria-label="Job record"><div id="plan"></div><div id="record"></div></aside></div>
+<noscript>Enable JavaScript to run this fictional job.</noscript>
+<details><summary>How this demo works</summary><p>I built this example to show what happens when a job changes hands. Try adding the office, approving the original price, or closing with a balance due. Every step runs in this tab. Refreshing clears the job. The roles illustrate responsibilities and don’t sign you in. Prices are illustrative and exclude VAT.</p></details>
+</main>
+<footer class="wrap"><span>Daniel O’Connor</span><a href="https://github.com/danieloconnor-ai/contractor-os-demo">View source</a><a href="https://www.linkedin.com/in/danieloconnor-ai/">LinkedIn ↗</a></footer>
+<dialog aria-labelledby="confirm"><h2 id="confirm">Start this job again?</h2><p>This clears your choices and the job record.</p><form method="dialog"><button>Keep working</button><button value="reset" class="go">Start again</button></form></dialog>
+</body></html>
