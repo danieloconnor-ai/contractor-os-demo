@@ -32,5 +32,15 @@
     "--test",
     "--test-name-pattern=Approval migration",
     "security.test.mjs"
+  ],
+  "e2e": [
+    "node",
+    "browser-check.mjs",
+    "journey"
+  ],
+  "performance": [
+    "node",
+    "browser-check.mjs",
+    "performance"
   ]
 }

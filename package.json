@@ -1,5 +1,10 @@
 {
   "name": "contractor-os-demo",
   "private": true,
-  "dependencies": {"qrcode-generator": "2.0.4"}
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
 }
