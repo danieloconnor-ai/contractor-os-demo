@@ -110,3 +110,17 @@ h2{font-family:inherit;font-weight:650;font-size:clamp(26px,3vw,35px);letter-spa
 .line{font-size:14px;padding:9px 0}
 .go{padding:12px}
 }
+#progress{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;margin:14px 0;background:#14383d;color:#fff;padding:12px 15px;border-radius:12px;font-size:14px}
+#progress span{color:#c4ebdf}
+#progress>div{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:12px;margin-top:3px}
+progress{display:block;width:100%;height:7px;appearance:none;border:0;background:#426065;border-radius:6px;overflow:hidden;margin-top:6px}
+progress::-webkit-progress-bar{background:#426065}
+progress::-webkit-progress-value{background:#86e5c0}
+progress::-moz-progress-bar{background:#86e5c0}
+.rooms .waiting{background:#ffe3ac;color:#493210;border-color:#ffcf73}
+#progress+.rows{margin-top:12px}
+@media(max-width:480px){
+#progress{font-size:13px;padding:10px;gap:2px 8px}
+#progress>div{gap:6px}
+.line strong{text-align:right}
+}
