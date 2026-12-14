@@ -172,3 +172,10 @@ progress::-moz-progress-bar{background:#86e5c0}
 #snapshot #progress{font-size:13px}
 #linkBox:not([hidden]){gap:10px}
 }
+#approvalBox{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;padding:14px 0}
+#approvalQR{width:200px;max-width:100%}
+#approvalBox p{margin:6px 0 12px}
+#waiting,.decision p{color:#40575b;font-size:14px}
+.decision{display:grid;gap:12px;margin-top:12px}
+.decision .go{justify-content:center;text-align:center}
+button:disabled{cursor:wait;opacity:.7}

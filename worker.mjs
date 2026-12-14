@@ -11,6 +11,11 @@ export function validate(events){
  return events.reduce(act,initial());
 }
 
+const pending=['survey','add','request'];
+const waiting=JSON.stringify(pending);
+const decisions=['acceptOffice','keepOriginal'];
+const proposed=JSON.stringify(pending.slice(0,2));
+
 export default {
  async scheduled(_,env){await env.DB.prepare('DELETE FROM sessions WHERE expires<=?').bind(Date.now()).run()},
  async fetch(req,env){
@@ -25,6 +30,7 @@ export default {
    try{events=await req.json();validate(events)}catch{return reply({},400)}
    const data=JSON.stringify(events);
    if(path==='/start'){
+    if(events.includes('request'))return reply({},409);
     const reader=crypto.randomUUID(),writer=crypto.randomUUID(),expires=Date.now()+1800000;
     await env.DB.prepare('INSERT INTO sessions(reader,writer,events,expires) VALUES(?,?,?,?)')
      .bind(await hash(reader),await hash(writer),data,expires).run();
@@ -33,18 +39,32 @@ export default {
    const key=await hash(req.headers.get('Authorization')||'');
    const current=await env.DB.prepare('SELECT events FROM sessions WHERE writer=? AND expires>?').bind(key,Date.now()).first();
    if(!current)return reply({},410);
+   const additions=events.slice(JSON.parse(current.events).length);
+   if(additions.some(e=>e==='request'||decisions.includes(e)))return reply({},409);
    if(JSON.parse(current.events).some((e,i)=>events[i]!==e))return reply({},409);
    const result=await env.DB.prepare('UPDATE sessions SET events=? WHERE writer=? AND events=? AND expires>?')
     .bind(data,key,current.events,Date.now()).run();
    return reply({},result.meta.changes?200:409);
   }
   const key=await hash(req.headers.get('Authorization')||'');
+  if(path==='/invite'){
+   const approver=await hash('office:'+req.headers.get('Authorization'));
+   const result=await env.DB.prepare('UPDATE sessions SET approver=?, events=? WHERE writer=? AND expires>? AND events IN (?,?)')
+    .bind(await hash(approver),waiting,key,Date.now(),proposed,waiting).run();
+   return result.meta.changes?reply({approver}):reply({},409);
+  }
+  if(path==='/acceptOffice'||path==='/keepOriginal'){
+   const events=[...pending,path.slice(1)];
+   const result=await env.DB.prepare('UPDATE sessions SET events=? WHERE approver=? AND expires>? AND events=?')
+    .bind(JSON.stringify(events),key,Date.now(),waiting).run();
+   return result.meta.changes?reply({events}):reply({},409);
+  }
   if(path==='/end'){
    await env.DB.prepare('DELETE FROM sessions WHERE writer=?').bind(key).run();
    return reply();
   }
-  if(path!=='/view')return reply({},404);
-  const row=await env.DB.prepare('SELECT events,expires FROM sessions WHERE reader=? AND expires>?').bind(key,Date.now()).first();
+  if(path!=='/view'&&path!=='/review')return reply({},404);
+  const row=await env.DB.prepare(path==='/review'?'SELECT events,expires FROM sessions WHERE approver=? AND expires>?':'SELECT events,expires FROM sessions WHERE reader=? AND expires>?').bind(key,Date.now()).first();
   return row?reply({events:JSON.parse(row.events),expires:row.expires}):reply({},410);
  }
 };

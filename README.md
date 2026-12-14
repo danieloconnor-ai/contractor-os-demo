@@ -6,7 +6,17 @@
 
 A client adds an office after the quote is drafted. Which price can accounts use? Take the job through six handovers in about two minutes.
 
-1. Create the quote, add the office and try the old quote. The extra £270 must be approved.
+## Try a client decision on your phone
+
+1. On your computer, choose **Create quote for client**, then **Add office · +£270** and **Request approval on phone**. Keep the tab open.
+2. Scan the approval QR code on your phone. Approve three rooms for £1,350 or decline the office and approve the original two for £1,080. The first saved choice is final for this session.
+3. Your computer checks every two seconds and unlocks only the chosen rooms. Follow the price through to the invoice. Start again to try the other route.
+
+This is a simulation. Anyone with the decision link can choose once. The separate viewing link stays read-only. To end both links, expand **Sharing live** and choose **End sharing**. Refreshing the contractor tab loses control of that session.
+
+## Try the solo route
+
+1. Create the quote, add the office and try the old quote. Then choose **Approve here**.
 2. Try invoicing early. Mark each room painted as the decorator, then sign it off as the supervisor. Watch the two counts move separately before you issue the invoice.
 3. Record half the payment. Try closing, then settle the balance and close.
 
@@ -27,9 +37,9 @@ Open http://127.0.0.1:8000/ and try the sequence above or approve two rooms and 
 
 Open **Watch this job on a second device** and select **Start live client view**. Scan the QR code with your phone camera, copy the link or open the client view in a second tab. Leave the original tab open and make decisions there. The client checks for changes every four seconds while visible. Try signing off Reception and marking the Studio painted. The client should see one room signed off and the other awaiting inspection.
 
-The client link is read-only. Anyone with the link can see this fictional session. End sharing to revoke it. Refreshing the operator page loses control of that session. Links expire after 30 minutes and expired records are cleared on an hourly schedule.
+The viewing link is read-only. Anyone with the link can see this fictional session. End sharing to revoke it. Refreshing the operator page loses control of that session. Links expire after 30 minutes and expired records are cleared on an hourly schedule.
 
-The optional Cloudflare Worker replays a bounded list of fictional actions before accepting each update. Separate random read and write keys are stored as hashes in D1. The reader key travels in the URL fragment and the writer key stays in memory. This is a portfolio simulation with no real accounts, invoices or transactions. GitHub Pages publishes the site only. The Worker is deployed separately using the schema in schema.sql. Local walkthroughs work offline once loaded, and live sharing requires the deployed Pages origin.
+The optional Cloudflare Worker replays a bounded list of fictional actions before accepting each update. Read, write and approval credentials are scoped separately and stored as hashes in D1. The decision endpoint conditionally updates only an unexpired, pending request. A normal contractor sync cannot overwrite a decision or insert a client approval. These links establish possession, not identity. The reader key travels in the URL fragment and the writer key stays in memory. This is a portfolio simulation with no real accounts, invoices or transactions. GitHub Pages publishes the site only. The Worker is deployed separately using schema.sql for a new database. Existing pre-approval installations apply migration-approval.sql once instead. Local walkthroughs work offline once loaded, and live sharing requires the deployed Pages origin.
 
 ### What the client sees
 

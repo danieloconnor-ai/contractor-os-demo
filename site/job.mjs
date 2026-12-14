@@ -16,13 +16,25 @@ export function act(s,action){
   const next = (changes,entry) => ({...s,...changes,history:[...s.history,entry]});
   const blocked = reason => {throw new Error(reason)};
   if(s.closed) blocked('This job is closed. Start again to try another route.');
+  if(s.pending && !['acceptOffice','keepOriginal'].includes(action))
+    blocked('Wait for the client to choose a quote on their device.');
   switch(action){
+    case 'request':
+      if(s.step!==1 || s.version!==2) break;
+      return next({pending:true},'Office proposed · waiting for the client');
+    case 'acceptOffice': case 'keepOriginal':{
+      if(!s.pending) break;
+      const extra=action==='acceptOffice';
+      const rooms=extra?3:2,version=extra?2:1;
+      return next({step:2,rooms,version,approved:version,pending:false,decision:action},
+        (extra?'Office approved':'Office declined')+' · client approved '+rooms+' rooms for '+gbp(cost(rooms)));
+    }
     case 'survey':
       if(s.step===0) return next({step:1},'Survey recorded · Reception and Studio');
       break;
     case 'add':
       if(s.step===1 && s.rooms===2)
-        return next({rooms:3,version:2},'Office added · quote 1 superseded');
+        return next({rooms:3,version:2},'Office proposed · quote 2 prepared');
       break;
     case 'approve1': case 'approve2':
       if(s.step!==1) break;

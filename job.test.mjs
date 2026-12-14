@@ -81,6 +81,29 @@ test('Client key cannot publish or stop a session, updates cannot rewind, expiry
   assert.equal((await call('sync',writer,['survey'])).status,200);
   assert.equal((await call('sync',writer,[])).status,409);
   assert.deepEqual((await (await call('view',reader)).json()).events,['survey']);
+  for(const decision of ['acceptOffice','keepOriginal']){
+   const {reader:r,writer:w}=await (await call('start','',['survey','add'])).json();
+   assert.equal((await call('invite',r)).status,409);
+   const {approver}=await (await call('invite',w)).json();
+   assert.ok(approver);
+   assert.equal((await call('review',r)).status,410);
+   const pending=['survey','add','request'];
+   assert.deepEqual((await (await call('view',r)).json()).events,pending);
+   for(const role of [r,w])assert.equal((await call(decision,role)).status,409);
+   assert.equal((await call('sync',w,[...pending,decision,'paint'])).status,409);
+   assert.equal((await call('sync',w,['survey','add','approve2'])).status,409);
+   assert.equal((await call('sync',w,[...pending,'paint'])).status,400);
+   assert.equal((await call(decision,approver)).status,200);
+   assert.equal((await call('acceptOffice',approver)).status,409);
+   assert.equal((await call('keepOriginal',approver)).status,409);
+   const result=await (await call('review',approver)).json();
+   const rooms=decision==='acceptOffice'?3:2;
+   const events=[...result.events,...Array(rooms).fill(['paint','sign']).flat(),'invoice'];
+   assert.equal(validate(events).invoice,rooms===3?135000:108000);
+   assert.equal((await call('sync',w,events)).status,200);
+   await call('end',w);
+   assert.equal((await call('review',approver)).status,410);
+  }
   db.exec('UPDATE sessions SET expires=0');
   assert.equal((await call('view',reader)).status,410);
   await worker.scheduled(null,env);
@@ -99,4 +122,15 @@ test('Client sees the change and the next responsible role',()=>{
  const half=['sign','paint','sign','invoice','half'].reduce(act,work);
  assert.match(update(half)[1],/£675/);
  assert.equal(update(act(half,'pay'))[0],'Paid in full');
+});
+
+test('Pending office proposal blocks solo approval, work and invoicing',()=>{
+ const pending=run('survey','add','request');
+ for(const action of ['approve1','approve2','paint','sign','invoice','request']){
+  assert.throws(()=>act(pending,action),/Wait for the client/);
+ }
+ assert.throws(()=>run('survey','request'));
+ assert.throws(()=>run('survey','add','acceptOffice'));
+ assert.equal(roomStatus(act(pending,'keepOriginal'),2),'Outside quote');
+ assert.equal(roomStatus(act(pending,'acceptOffice'),2),'Not started');
 });

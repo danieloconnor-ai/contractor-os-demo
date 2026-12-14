@@ -12,6 +12,8 @@ export function plan(job){
 export function update(job){
  const {closed,step,painted,signed,rooms,paid,invoice}=job;
  const room=areas[signed]?.name;
+ if(job.pending)return ['Office proposed · +£270','Waiting for the client to choose a quote using the separate approval link.'];
+ if(job.decision && !painted)return [job.rooms===3?'Office approved':'Office declined','The contractor can start work on '+rooms+' rooms for '+gbp(cost(rooms))+'.'];
  if(closed)return ['Job closed','Every room passed inspection and the balance is clear.'];
  switch(step){
   case 0:return ['Survey complete','The surveyor is preparing a quote for Reception and the Studio.'];

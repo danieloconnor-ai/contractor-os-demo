@@ -1,7 +1,15 @@
 import {plan,update} from './overview.mjs';
 import {initial,act,progress,cost,gbp} from './job.mjs';
 import {request} from './live.mjs';
-const key=location.hash.slice(1);
+const approval=location.hash.startsWith('#approve-');
+const key=location.hash.slice(approval?9:1);
+const prompt=document.querySelector('.readOnly');
+const label=document.querySelector('.intro .label');
+let sending=false;
+if(approval){
+ label.textContent='Fictional job · Quote decision';
+ prompt.textContent='This practice decision only changes the demo. No payment is taken.';
+}
 const status=document.querySelector('#status'),view=document.querySelector('#snapshot');
 const checked=document.querySelector('#checked');
 let revision=-1,finished=false,busy=false,timer,expiry;
@@ -9,6 +17,7 @@ function stop(){
  finished=true;
  clearTimeout(timer);
  view.replaceChildren();
+ prompt.textContent='';
  checked.textContent='';
  status.dataset.connection='ended';
  status.textContent='This link has ended or expired. Ask the person running the demo for a new link.';
@@ -16,15 +25,27 @@ function stop(){
 function render(job){
  const {rooms,painted,signed,invoice,paid,step,closed,history}=job;
  const info=progress(job);
- const [headline,next]=update(job);
+ let [headline,next]=update(job);
+ const choosing=approval&&job.pending;
+ if(choosing){
+  headline='Include the office?';
+  next='Reception and the Studio cost £1,080. Painting the office adds 15 m² at £18 per m². Your choice is final for this demo and tells the contractor which rooms to paint.';
+ }else if(approval){
+  label.textContent='Fictional job · Decision recorded';
+  prompt.textContent=job.rooms===3?'All three rooms approved for £1,350.':'Office declined. Two rooms approved for £1,080.';
+ }
+
  const line=(label,value)=>'<div class="line"><span>'+label+'</span><strong>'+value+'</strong></div>';
  const meter=(label,value)=>'<div>'+label+'<progress aria-label="'+label+'" max="'+rooms+'" value="'+value+'"></progress></div>';
  const price=invoice?'Invoice total':job.approved?'Approved quote':step?'Quote '+job.version:'Estimate';
- const change=rooms===3?line('Original quote',gbp(cost(2)))+line('Office added','+'+gbp(cost(rooms)-cost(2))):'';
+ const change=rooms===3?line('Original quote',gbp(cost(2)))+line(job.pending?'Proposed office':'Office added','+'+gbp(cost(rooms)-cost(2))):'';
  const payments=invoice?line('Received',gbp(paid))+line('Outstanding',gbp(invoice-paid)):'<p class="next">No invoice issued yet.</p>';
+ const controls=choosing?'<div class="decision">'+line('Extra for the office','+£270')+
+  '<button class="go" data-vote="acceptOffice">Approve all three · £1,350</button>'+
+  '<button data-vote="keepOriginal">Decline office and approve two · £1,080</button><p role="status" id="result"></p></div>':'';
  const entries=[...history].reverse().concat('Brief received · Rowan House');
  view.innerHTML='<div class="layout"><section id="task">'+
-  '<div class="news"><p class="label">'+info.heading+'</p><h2>'+headline+'</h2><p>'+next+'</p></div>'+
+  '<div class="news"><p class="label">'+info.heading+'</p><h2>'+headline+'</h2><p>'+next+'</p>'+controls+'</div>'+
   '<div id="plan">'+plan(job)+(job.approved?'<div id="progress"><div>'+meter(info.work,painted)+meter(info.checks,signed)+'</div></div>':'')+'</div>'+
   '</section><aside><section class="ledger"><h3>Costs and payments</h3>'+change+line(price,gbp(cost(rooms)))+payments+'</section>'+
   '<div id="record"><h3>Job history</h3><ol>'+entries.map(entry=>'<li>'+entry+'</li>').join('')+'</ol></div></aside></div>';
@@ -34,7 +55,7 @@ async function refresh(){
  clearTimeout(timer);
  busy=true;
  try{
-  const {events,expires}=await request('view',key);
+  const {events,expires}=await request(approval?'review':'view',key);
   if(finished)return;
   if(events.length>revision){
    render(events.reduce(act,initial()));
@@ -53,5 +74,25 @@ async function refresh(){
  }finally{busy=false;if(!finished)timer=setTimeout(refresh,4000)}
 }
 document.addEventListener('visibilitychange',refresh);
-if(/^[a-f0-9-]{36}$/.test(key))refresh();else stop();
+view.addEventListener('click',async event=>{
+ const choice=event.target.closest('[data-vote]');
+ if(!approval||!choice||sending||finished)return;
+ sending=true;
+ const result=document.querySelector('#result');
+ const buttons=view.querySelectorAll('button');
+ buttons.forEach(b=>b.disabled=true);
+ result.textContent='Saving your decision…';
+ try{
+  const {events}=await request(choice.dataset.vote,key);
+  if(!finished&&events.length>revision){
+   render(events.reduce(act,initial()));
+   revision=events.length;
+  }
+ }catch{
+  result.textContent='Checking the saved decision. If the choices remain, try again.';
+  await refresh();
+  buttons.forEach(b=>b.disabled=false);
+ }finally{sending=false}
+});
+if(approval?/^[a-f0-9]{64}$/.test(key):/^[a-f0-9-]{36}$/.test(key))refresh();else stop();
 addEventListener('hashchange',()=>location.reload());
