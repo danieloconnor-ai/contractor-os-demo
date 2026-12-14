@@ -5,11 +5,11 @@ export const areas = [
   {name:'Office', metres:15}
 ];
 export const rate = 1800;
-export const stages = ['Survey','Quote','Delivery','Invoice','Receipt','Close'];
+export const stages = ['Survey','Quote','Checks','Invoice','Payment','Close'];
 export const initial = () => ({step:0, rooms:2, version:1, approved:null,
   signed:0, invoice:0, paid:0, closed:false, history:[]});
 export const cost = n => areas.slice(0,n).reduce((sum,r)=>sum+r.metres*rate,0);
-export const gbp = p => '£'+(p/100).toFixed(2).replace(/\.00$/,'');
+export const gbp = p => '£'+(p/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/\.00$/,'');
 export function act(s,action){
   const room = areas[s.signed];
   const balance = s.invoice-s.paid;

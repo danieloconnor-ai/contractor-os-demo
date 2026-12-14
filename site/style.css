@@ -69,3 +69,44 @@ footer{gap:12px}
 .logo{font-size:17px}
 #reset{padding:6px}
 }
+/* Guided walkthrough */
+body{background:linear-gradient(160deg,#e2ede8,transparent 480px),#f7f7f2;min-height:100vh}
+header{background:#112f35;color:#fff;border:0}
+header .logo b,header #reset{color:#b3f3d8}
+header i{--green:#a5e7cd}
+.bar{height:62px}
+.intro{margin:25px 0}
+.intro strong{display:block;color:var(--ink);font-size:18px}
+#rail{scroll-margin-top:10px;gap:0;padding-bottom:18px}
+#rail li{position:relative;flex:1;flex-direction:column;gap:5px;isolation:isolate}
+#rail li:before{content:'';position:absolute;top:14px;left:calc(-50% + 14px);width:calc(100% - 28px);height:2px;background:#c9d8d2;z-index:-1}
+#rail li:first-child:before{display:none}
+#rail li.done:before,#rail li[aria-current]:before{background:var(--green)}
+#rail b{background:#fff}
+#rail .done b{background:#c5efdf;border-color:#73b6a0}
+#rail [aria-current] b{box-shadow:0 0 0 4px #d1e8de}
+#task{padding:clamp(18px,3vw,32px);box-shadow:0 10px 36px #1236300b}
+h2{font-family:inherit;font-weight:650;font-size:clamp(26px,3vw,35px);letter-spacing:-.035em}
+.rows{background:#f4f7f4;border:0;border-radius:12px;margin:18px 0;padding:0 16px}
+.line{padding:11px 0}
+.line:last-child{border:0}
+.go{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:14px 18px}
+.go span{font-size:21px;line-height:1}
+.next{font-size:14px;color:#465d60;margin-top:14px}
+.next strong{color:#006657;margin-right:5px}
+#record ol{padding:0;list-style:none}
+#record li{display:flex;align-items:baseline;gap:10px}
+#record li:before{content:'';width:7px;height:7px;border-radius:50%;background:#b2ccc3;flex:none}
+#record li:last-child:before{background:#007261}
+@media(max-width:760px){
+.bar{height:54px}
+.intro{margin:15px 0 18px}
+.intro strong{font-size:16px}
+#rail{padding:0 0 12px}
+#rail li{font-size:12px}
+#task .label{letter-spacing:.6px;font-size:11px}
+#help{font-size:15px}
+.rows{padding:0 10px;margin:14px 0}
+.line{font-size:14px;padding:9px 0}
+.go{padding:12px}
+}
