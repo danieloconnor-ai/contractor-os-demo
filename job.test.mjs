@@ -87,3 +87,16 @@ test('Client key cannot publish or stop a session, updates cannot rewind, expiry
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n,0);
  }finally{db.close()}
 });
+
+import {plan,update} from './site/overview.mjs';
+test('Client sees the change and the next responsible role',()=>{
+ const revised=run('survey','add');
+ assert.equal(update(revised)[0],'Office added · +£270');
+ const work=['approve2','paint','sign','paint'].reduce(act,revised);
+ assert.deepEqual(update(work),['Studio painted','The site supervisor will inspect the studio next.']);
+ assert.match(plan(work),/Reception.*Signed off.*Studio.*Awaiting sign-off.*Office.*Not started/);
+ assert.match(update(act(work,'sign'))[1],/decorator.*office/);
+ const half=['sign','paint','sign','invoice','half'].reduce(act,work);
+ assert.match(update(half)[1],/£675/);
+ assert.equal(update(act(half,'pay'))[0],'Paid in full');
+});

@@ -1,32 +1,33 @@
-import {initial,act,progress,areas,roomStatus,cost,gbp} from './job.mjs';
+import {plan,update} from './overview.mjs';
+import {initial,act,progress,cost,gbp} from './job.mjs';
 import {request} from './live.mjs';
 const key=location.hash.slice(1);
 const status=document.querySelector('#status'),view=document.querySelector('#snapshot');
+const checked=document.querySelector('#checked');
 let revision=-1,finished=false,busy=false,timer,expiry;
 function stop(){
  finished=true;
  clearTimeout(timer);
  view.replaceChildren();
+ checked.textContent='';
+ status.dataset.connection='ended';
  status.textContent='This link has ended or expired. Ask the person running the demo for a new link.';
 }
 function render(job){
  const {rooms,painted,signed,invoice,paid,step,closed,history}=job;
  const info=progress(job);
- const next=closed?'All rooms are signed off and the invoice is settled.':[
-  'The surveyor is preparing your quote.',
-  'The client reviews the price in the walkthrough.',
-  painted>signed?'The supervisor will inspect the '+areas[signed]?.name.toLowerCase()+'.':'The decorator will paint the '+areas[signed]?.name.toLowerCase()+' next.',
-  'Accounts will issue the invoice.',
-  'Accounts will record '+(paid?'the remaining balance.':'payment.'),
-  'The manager can close this job.'
- ][step];
+ const [headline,next]=update(job);
  const line=(label,value)=>'<div class="line"><span>'+label+'</span><strong>'+value+'</strong></div>';
- view.innerHTML='<div class="layout"><section id="task"><p class="label">Latest update</p><h2>'+info.heading+'</h2><p>'+next+'</p>'+
- '<div id="progress"><div><div>'+info.work+'<progress aria-label="Rooms painted" max="'+rooms+'" value="'+painted+'"></progress></div><div>'+info.checks+'<progress aria-label="Rooms signed off" max="'+rooms+'" value="'+signed+'"></progress></div></div></div>'+
- areas.slice(0,rooms).map((a,i)=>line(a.name,roomStatus(job,i))).join('')+
- '<h3 class="money">Costs and payments</h3>'+line(invoice?'Invoice':job.approved?'Approved quote':step?'Quote '+job.version:'Estimate',gbp(cost(rooms)))+
- (invoice?line('Received',gbp(paid))+line('Outstanding',gbp(invoice-paid)):'<p class="next">No invoice issued yet.</p>')+
- '</section><aside><div id="record"><h3>Job history</h3><ol>'+[...history].reverse().concat('Brief received · Rowan House').map(entry=>'<li>'+entry+'</li>').join('')+'</ol></div></aside></div>';
+ const meter=(label,value)=>'<div>'+label+'<progress aria-label="'+label+'" max="'+rooms+'" value="'+value+'"></progress></div>';
+ const price=invoice?'Invoice total':job.approved?'Approved quote':step?'Quote '+job.version:'Estimate';
+ const change=rooms===3?line('Original quote',gbp(cost(2)))+line('Office added','+'+gbp(cost(rooms)-cost(2))):'';
+ const payments=invoice?line('Received',gbp(paid))+line('Outstanding',gbp(invoice-paid)):'<p class="next">No invoice issued yet.</p>';
+ const entries=[...history].reverse().concat('Brief received · Rowan House');
+ view.innerHTML='<div class="layout"><section id="task">'+
+  '<div class="news"><p class="label">'+info.heading+'</p><h2>'+headline+'</h2><p>'+next+'</p></div>'+
+  '<div id="plan">'+plan(job)+(job.approved?'<div id="progress"><div>'+meter(info.work,painted)+meter(info.checks,signed)+'</div></div>':'')+'</div>'+
+  '</section><aside><section class="ledger"><h3>Costs and payments</h3>'+change+line(price,gbp(cost(rooms)))+payments+'</section>'+
+  '<div id="record"><h3>Job history</h3><ol>'+entries.map(entry=>'<li>'+entry+'</li>').join('')+'</ol></div></aside></div>';
 }
 async function refresh(){
  if(finished||busy||document.hidden)return;
@@ -41,10 +42,14 @@ async function refresh(){
    clearTimeout(expiry);
    expiry=setTimeout(stop,Math.max(0,expires-Date.now()));
   }
-  status.textContent='Connected · Checking every 4 seconds';
+  if(status.dataset.connection!=='live'){
+   status.dataset.connection='live';
+   status.textContent='Live · Updates every 4 seconds';
+  }
+  checked.textContent='Last checked '+new Date().toLocaleTimeString('en-GB');
  }catch(e){
   if(e.message==='410')stop();
-  else if(!finished)status.textContent='Connection lost. Updates may be delayed. Retrying…';
+  else if(!finished && status.dataset.connection!=='offline'){status.dataset.connection='offline';status.textContent=revision<0?'Unable to connect. Retrying…':'Offline · Showing the last available update. Retrying…'}
  }finally{busy=false;if(!finished)timer=setTimeout(refresh,4000)}
 }
 document.addEventListener('visibilitychange',refresh);

@@ -25,8 +25,14 @@ Open http://127.0.0.1:8000/ and try the sequence above or approve two rooms and 
 
 ## Watch on a second device
 
-Open **Watch this job on a second device** and select **Start live client view**. Copy the link to a phone or open the client view in a second tab. Leave the original tab open and make decisions there. The client checks for changes every four seconds while visible. Try signing off Reception and marking the Studio painted. The client should see one room signed off and the other awaiting inspection.
+Open **Watch this job on a second device** and select **Start live client view**. Scan the QR code with your phone camera, copy the link or open the client view in a second tab. Leave the original tab open and make decisions there. The client checks for changes every four seconds while visible. Try signing off Reception and marking the Studio painted. The client should see one room signed off and the other awaiting inspection.
 
 The client link is read-only. Anyone with the link can see this fictional session. End sharing to revoke it. Refreshing the operator page loses control of that session. Links expire after 30 minutes and expired records are cleared on an hourly schedule.
 
 The optional Cloudflare Worker replays a bounded list of fictional actions before accepting each update. Separate random read and write keys are stored as hashes in D1. The reader key travels in the URL fragment and the writer key stays in memory. This is a portfolio simulation with no real accounts, invoices or transactions. GitHub Pages publishes the site only. The Worker is deployed separately using the schema in schema.sql. Local walkthroughs work offline once loaded, and live sharing requires the deployed Pages origin.
+
+### What the client sees
+
+The latest update names the room and the next person responsible. The same room plan drives both views. Painting and inspection have separate counts, and the cost breakdown shows where the extra £270 came from. If the connection drops, the last successful check stays visible while the browser retries.
+
+The QR code is drawn locally using [qrcode-generator 2.0.4](site/vendor/LICENSE.txt). No external QR service receives the session link. The copyable link still works if the QR module is unavailable.

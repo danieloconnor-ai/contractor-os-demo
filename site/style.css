@@ -136,3 +136,39 @@ progress::-moz-progress-bar{background:#86e5c0}
 #snapshot #record li:first-child:before{background:#007261}
 #snapshot #record li:not(:first-child):before{background:#b2ccc3}
 @media(max-width:480px){#sharing summary{font-size:14px}#sharing{padding:0 10px;margin-bottom:14px}}
+#linkBox:not([hidden]){display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+#linkBox>div{flex:1;min-width:min(100%,250px)}
+#qr{width:186px;max-width:100%;border-radius:10px}
+#sharing #until{font-size:14px;margin:10px 0}
+.viewer .intro{margin-bottom:6px}
+.viewer .readOnly{margin-bottom:22px;color:#445a60;font-size:15px}
+.fresh{font-size:14px;color:#486067;text-align:right}
+#status[data-connection=live]{color:#006657;font-weight:600}
+#status[data-connection=live]:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#138267;margin-right:7px}
+#status[data-connection=offline]{color:#873c00;font-weight:600}
+#snapshot #task{padding:0}
+.news,.ledger{padding:24px 28px}
+.news h2{margin:7px 0}
+.news>p:last-child{color:#3c545a}
+#snapshot #progress{margin:16px 0 0;padding:0;background:none}
+#snapshot #progress>div{gap:18px}
+#snapshot .rooms{margin-top:14px}
+#snapshot .rooms div{min-height:95px}
+#snapshot #record{border-top:1px solid var(--rule)}
+#snapshot #record ol{margin-top:8px}
+#snapshot #record li{padding:8px 0;position:relative}
+#snapshot #record li:not(:last-child):after{content:'';position:absolute;top:22px;bottom:-15px;left:3px;border-left:1px solid #c6d9d4}
+#snapshot #record li:first-child{font-weight:600;color:var(--green)}
+#snapshot .ledger .line:last-child{border:0;padding-bottom:0}
+@media(max-width:760px){
+.fresh{text-align:left;margin-top:7px}
+#checked{display:block;font-variant-numeric:tabular-nums}
+.fresh,.viewer .readOnly{font-size:13px}
+.viewer .readOnly{margin-bottom:13px}
+.news,.ledger,#snapshot #plan,#snapshot #record{padding:18px}
+#snapshot .rooms div{min-height:73px;font-size:14px}
+#snapshot .rooms small{font-size:12px}
+#snapshot .layout{gap:14px}
+#snapshot #progress{font-size:13px}
+#linkBox:not([hidden]){gap:10px}
+}

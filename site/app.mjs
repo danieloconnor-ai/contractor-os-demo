@@ -1,3 +1,4 @@
+import {plan} from './overview.mjs';
 import {record,resetShare} from './share.mjs';
 import {initial,act,areas,rate,stages,cost,gbp,roomStatus,progress} from './job.mjs';
 const $=id=>document.getElementById(id);
@@ -42,7 +43,7 @@ function draw(focus=false){
     (job.approved?'<div>'+[status.work,status.checks].map((text,i)=>
       '<div>'+text+'<progress aria-label="'+text+'" max="'+job.rooms+'" value="'+(i?job.signed:job.painted)+'"></progress></div>').join('')+'</div>':'')+'</section>';
   $('task').innerHTML='<p class="label">'+(job.closed?'Complete':'Step '+(job.step+1)+' of 6')+(job.closed?'':' &nbsp; / &nbsp; You’re the '+role.toLowerCase().replace('accounts','accounts lead'))+'</p><h2 tabindex="-1" id="question" aria-describedby="help progress">'+title+'</h2><p id="help">'+help+'</p>'+summary+'<div class="rows">'+rows+'</div><div role="alert" id="notice"></div><div class="actions">'+actions+'</div>'+(job.closed?'':'<p class="next"><strong>Up next</strong> '+next+'</p>');
-  $('plan').innerHTML='<div class="label">Room plan &nbsp; / &nbsp; '+(job.approved?'Job progress':'Wall areas')+'</div><div class="rooms">'+areas.map((a,i)=>'<div class="'+(i>=job.rooms?'out':i<job.signed?'signed':i<job.painted?'waiting':'')+'">'+a.name+'<small>'+(job.approved||i>=job.rooms?roomStatus(job,i):a.metres+' m²')+'</small></div>').join('')+'</div>';
+  $('plan').innerHTML=plan(job);
   $('record').innerHTML='<h3>Job history</h3><ol>'+['Brief received · Rowan House',...job.history].map(t=>'<li>'+t+'</li>').join('')+'</ol>';
   if(focus){
     $('question').focus({preventScroll:true});

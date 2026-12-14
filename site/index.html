@@ -20,11 +20,11 @@
 <div class="intro"><div><p class="label">Interactive walkthrough</p><h1>Rowan House</h1></div><p><strong>Run one job from quote to payment.</strong> Switch roles to approve the price, paint and inspect each room, then collect payment. It’s practice only. No real invoices or payments.</p></div>
 <details id="sharing">
 <summary>Watch this job on a second device</summary>
-<p>Start a link, then send it to your phone. Make decisions here and watch the rooms, inspections and payments change there. Anyone with the link can view this fictional job for 30 minutes.</p>
+<p>Keep this tab open to run the job. Start a link, then scan the code on your phone to follow along as the client. Anyone with the link can view this fictional job for 30 minutes.</p>
 <button class="go" id="share">Start live client view</button>
 <div id="linkBox" hidden>
-<label for="url">Read-only client link</label><input id="url" type="text" readonly>
-<div class="tools"><button id="copy">Copy link</button><a id="open" target="_blank" rel="noopener noreferrer">Open client view ↗</a><button id="end">End sharing</button></div>
+<canvas id="qr" hidden aria-label="Scan to open the read-only client view"></canvas><div><label for="url">Read-only client link</label><input id="url" type="text" readonly>
+<div class="tools"><button id="copy">Copy link</button><a id="open" target="_blank" rel="noopener noreferrer">Open client view ↗</a><button id="end">End sharing</button></div><p id="until"></p></div>
 </div>
 <p id="connection" role="status"></p>
 </details>

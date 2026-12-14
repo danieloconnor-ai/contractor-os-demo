@@ -11,6 +11,8 @@ function clear(message){
  get('share').hidden=false;
  get('share').disabled=false;
  get('url').value='';
+ get('qr').hidden=true;
+ get('qr').width=0;
  get('open').removeAttribute('href');
  say(message);
 }
@@ -41,6 +43,8 @@ get('share').onclick=async()=>{
   url.hash=created.reader;
   get('open').href=get('url').value=url.href;
   get('linkBox').hidden=false;
+  get('until').textContent='Link expires at '+new Date(created.expires).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' on this device.';
+  drawQR(url.href,token).catch(()=>{if(token===generation)say('Use the link below instead of scanning.')});
   get('share').hidden=true;
   timer=setTimeout(()=>clear('Link expired. Start a new link to continue.'),1800000);
   say('Sharing live for 30 minutes. Keep this tab open.');
@@ -69,3 +73,18 @@ get('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(get('url').value);say('Link copied. Open it on a second device.')}
  catch{get('url').select();say('Copy the selected link to share it.')}
 };
+
+async function drawQR(url,token){
+ const {default:qrcode}=await import('./vendor/qrcode.mjs');
+ if(token!==generation)return;
+ const qr=qrcode(0,'M');
+ qr.addData(url);
+ qr.make();
+ const n=qr.getModuleCount(),canvas=get('qr'),ctx=canvas.getContext('2d');
+ canvas.width=canvas.height=(n+8)*6;
+ ctx.fillStyle='white';
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='#102e35';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+4)*6,(y+4)*6,6,6);
+ canvas.hidden=false;
+}
