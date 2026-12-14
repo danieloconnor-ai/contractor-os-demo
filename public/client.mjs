@@ -1,3 +1,4 @@
+import {h,renderInto,line,meter,historyList} from './ui.mjs';
 import {photos,download,saveReport} from './handover.mjs';
 let current;
 import {plan,update} from './overview.mjs';
@@ -46,20 +47,19 @@ function render(job){
   }
  }
  const gallery=step===5?photos(job,approval&&!job.accepted&&!job.defect):'';
- const line=(label,value)=>'<div class="line"><span>'+label+'</span><strong>'+value+'</strong></div>';
- const meter=(label,value)=>'<div>'+label+'<progress aria-label="'+label+'" max="'+rooms+'" value="'+value+'"></progress></div>';
  const price=invoice?'Invoice total':job.approved?'Approved quote':step?'Quote '+job.version:'Estimate';
- const change=rooms===3?line('Original quote',gbp(cost(2)))+line(job.pending?'Proposed office':'Office added','+'+gbp(cost(rooms)-cost(2))):'';
- const payments=invoice?line('Received',gbp(paid))+line('Outstanding',gbp(invoice-paid)):'<p class="next">No invoice issued yet.</p>';
- const controls=choosing?'<div class="decision">'+line('Extra for the office','+£270')+
-  '<button class="go" data-vote="acceptOffice">Approve all three · £1,350</button>'+
-  '<button data-vote="keepOriginal">Decline office and approve two · £1,080</button><p role="status" id="result"></p></div>':'';
+ const change=rooms===3&&[line('Original quote',gbp(cost(2))),line(job.pending?'Proposed office':'Office added','+'+gbp(cost(rooms)-cost(2)))];
+ const payments=invoice?[line('Received',gbp(paid)),line('Outstanding',gbp(invoice-paid))]:h('p',{class:'next'},'No invoice issued yet.');
+ const controls=choosing&&h('div',{class:'decision'},line('Extra for the office','+£270'),
+  h('button',{class:'go','data-vote':'acceptOffice'},'Approve all three · £1,350'),
+  h('button',{'data-vote':'keepOriginal'},'Decline office and approve two · £1,080'),h('p',{role:'status',id:'result'}));
  const entries=[...history].reverse().concat('Brief received · Rowan House');
- view.innerHTML='<div class="layout"><section id="task">'+
-  '<div class="news"><p class="label">'+info.heading+'</p><h2>'+headline+'</h2><p>'+next+'</p>'+controls+(closed?download:'')+gallery+'</div>'+
-  '<div id="plan">'+plan(job)+(job.approved?'<div id="progress"><div>'+meter(info.work,painted)+meter(info.checks,signed)+'</div></div>':'')+'</div>'+
-  '</section><aside><section class="ledger"><h3>Costs and payments</h3>'+change+line(price,gbp(cost(rooms)))+payments+'</section>'+
-  '<div id="record"><h3>Job history</h3><ol>'+entries.map(entry=>'<li>'+entry+'</li>').join('')+'</ol></div></aside></div>';
+ const news=h('div',{class:'news'},h('p',{class:'label'},info.heading),h('h2',{},headline),h('p',{},next),controls,closed&&download,gallery);
+ const meters=job.approved&&h('div',{id:'progress'},h('div',{},meter(info.work,painted,rooms),meter(info.checks,signed,rooms)));
+ const ledger=h('section',{class:'ledger'},h('h3',{},'Costs and payments'),change,line(price,gbp(cost(rooms))),payments);
+ renderInto(view,h('div',{class:'layout'},
+  h('section',{id:'task'},news,h('div',{id:'plan'},plan(job),meters)),
+  h('aside',{},ledger,h('div',{id:'record'},historyList(entries)))));
 }
 async function refresh(){
  if(finished||busy||document.hidden)return;

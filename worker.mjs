@@ -1,4 +1,4 @@
-import {initial,act,isFeedback} from './site/job.mjs';
+import {initial,act,isFeedback} from './public/job.mjs';
 
 const origin='https://danieloconnor-ai.github.io';
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization,content-type',

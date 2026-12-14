@@ -1,0 +1,36 @@
+{
+  "ci": [
+    "node",
+    "--test",
+    "job.test.mjs",
+    "security.test.mjs"
+  ],
+  "unit": [
+    "node",
+    "--test",
+    "job.test.mjs"
+  ],
+  "integration": [
+    "node",
+    "--test",
+    "--test-name-pattern=Client key",
+    "job.test.mjs"
+  ],
+  "security": [
+    "node",
+    "--test",
+    "security.test.mjs"
+  ],
+  "backend-database-indexing": [
+    "node",
+    "--test",
+    "--test-name-pattern=Approval migration",
+    "security.test.mjs"
+  ],
+  "backend-schema-migration": [
+    "node",
+    "--test",
+    "--test-name-pattern=Approval migration",
+    "security.test.mjs"
+  ]
+}

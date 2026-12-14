@@ -2,7 +2,7 @@
 
 [Try the interactive job](https://danieloconnor-ai.github.io/contractor-os-demo/)
 
-[![Reception signed off, Studio awaiting inspection and Office not started](site/preview.png)](https://danieloconnor-ai.github.io/contractor-os-demo/)
+[![Reception signed off, Studio awaiting inspection and Office not started](public/preview.png)](https://danieloconnor-ai.github.io/contractor-os-demo/)
 
 A client adds an office after the quote is drafted. Which price can accounts use? Take the job through six handovers in about two minutes.
 
@@ -32,8 +32,8 @@ All records are fictional. Refresh resets the exercise. Role changes simulate ha
 
 Use Node 24 or newer for tests and Python 3 for local serving. No package install is needed.
 
-    node --test job.test.mjs
-    python3 -m http.server 8000 --bind 127.0.0.1 --directory site
+    node --test job.test.mjs security.test.mjs
+    python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 
 Open http://127.0.0.1:8000/ and try the sequence above or approve two rooms and pay in full.
 
@@ -49,4 +49,4 @@ The optional Cloudflare Worker replays a bounded list of fictional actions befor
 
 The latest update names the room and the next person responsible. The same room plan drives both views. Painting and inspection have separate counts, and the cost breakdown shows where the extra £270 came from. If the connection drops, the last successful check stays visible while the browser retries.
 
-The QR code is drawn locally using [qrcode-generator 2.0.4](site/vendor/LICENSE.txt). No external QR service receives the session link. The copyable link still works if the QR module is unavailable.
+The QR code is drawn locally using [qrcode-generator 2.0.4](public/vendor/LICENSE.txt). No external QR service receives the session link. The copyable link still works if the QR module is unavailable.

@@ -12,12 +12,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: for file in site/*.mjs worker.mjs; do node --check "$file" || exit 1; done
-      - run: node --test job.test.mjs
+      - run: for file in public/*.mjs worker.mjs; do node --check "$file" || exit 1; done
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: cmp public/vendor/qrcode.mjs node_modules/qrcode-generator/dist/qrcode.mjs
+      - run: npm audit --omit=dev
+      - run: node --test job.test.mjs security.test.mjs
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: public
   publish:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

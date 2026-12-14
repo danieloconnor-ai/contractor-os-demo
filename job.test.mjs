@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initial,act,roomStatus,progress} from './site/job.mjs';
+import {initial,act,roomStatus,progress} from './public/job.mjs';
 const run=(...actions)=>actions.reduce(act,initial());
 for(const extra of [true,false]) for(const partial of [true,false]){
  test('Office '+extra+', part payment '+partial,()=>{
@@ -127,13 +127,13 @@ test('Client key cannot publish or stop a session, updates cannot rewind, expiry
  }finally{db.close()}
 });
 
-import {plan,update} from './site/overview.mjs';
+import {plan,update} from './public/overview.mjs';
 test('Client sees the change and the next responsible role',()=>{
  const revised=run('survey','add');
  assert.equal(update(revised)[0],'Office added · +£270');
  const work=['approve2','paint','sign','paint'].reduce(act,revised);
  assert.deepEqual(update(work),['Studio painted','The site supervisor will inspect the studio next.']);
- assert.match(plan(work),/Reception.*Signed off.*Studio.*Awaiting sign-off.*Office.*Not started/);
+ assert.match(displayText(plan(work)),/Reception.*Signed off.*Studio.*Awaiting sign-off.*Office.*Not started/);
  assert.match(update(act(work,'sign'))[1],/decorator.*office/);
  const half=['sign','paint','sign','invoice','half'].reduce(act,work);
  assert.match(update(half)[1],/£675/);
@@ -151,11 +151,11 @@ test('Pending office proposal blocks solo approval, work and invoicing',()=>{
  assert.equal(roomStatus(act(pending,'acceptOffice'),2),'Not started');
 });
 
-import {report,photos} from './site/handover.mjs';
+import {report,photos} from './public/handover.mjs';
 test('Completion report requires acceptance after the last correction',()=>{
  const paid=run('survey','approve1','paint','sign','paint','sign','invoice','pay');
  assert.throws(()=>report(paid));
- assert.doesNotMatch(photos(paid),/Office/);
+ assert.doesNotMatch(displayText(photos(paid)),/Office/);
  const flagged=act(paid,'issue01');
  assert.throws(()=>act(flagged,'acceptWork'));
  assert.equal(update(flagged)[0],'Correction requested');
@@ -165,4 +165,21 @@ test('Completion report requires acceptance after the last correction',()=>{
  const closed=act(act(fixed,'acceptWork'),'close');
  assert.match(report(closed),/Reception · Uneven finish/);
  assert.match(report(closed),/£1,080/);
+});
+
+import {h,renderInto,historyList} from './public/ui.mjs';
+function displayText(content){
+ const parent={ownerDocument:{
+  createTextNode:text=>({text}),
+  createElement:tag=>({tag,setAttribute(){},append(...nodes){this.text=nodes.map(n=>n.text).join(' ')}})
+ },replaceChildren(...nodes){this.text=nodes.map(n=>n.text).join(' ')}};
+ renderInto(parent,content);
+ return parent.text;
+}
+test('Rendering treats markup as text and rejects arbitrary tags, attributes and objects',()=>{
+ const entry='Room <b>example</b> & "quoted"';
+ assert.equal(displayText(historyList([entry])),'Job history '+entry);
+ assert.throws(()=>h('script'));
+ assert.throws(()=>h('div',{onclick:'example'}));
+ assert.throws(()=>displayText({tag:'div',attrs:{},children:[]}));
 });

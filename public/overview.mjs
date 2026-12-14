@@ -1,12 +1,13 @@
+import {h} from './ui.mjs';
 import {areas,roomStatus,gbp,cost} from './job.mjs';
 
 export function plan(job){
  const rooms=areas.map((room,i)=>{
   const state=job.defect&&job.flagged===i?'waiting':i>=job.rooms?'out':i<job.signed?'signed':i<job.painted?'waiting':'';
   const label=job.approved||i>=job.rooms?roomStatus(job,i):room.metres+' m²';
-  return '<div class="'+state+'">'+room.name+'<small>'+label+'</small></div>';
+  return h('div',{class:state},room.name,h('small',{},label));
  });
- return '<div class="label">Room plan &nbsp; / &nbsp; '+(job.approved?'Job progress':'Wall areas')+'</div><div class="rooms">'+rooms.join('')+'</div>';
+ return [h('div',{class:'label'},'Room plan  /  '+(job.approved?'Job progress':'Wall areas')),h('div',{class:'rooms'},rooms)];
 }
 
 export function update(job){
