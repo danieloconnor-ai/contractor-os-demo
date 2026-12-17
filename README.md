@@ -50,3 +50,7 @@ The optional Cloudflare Worker replays a bounded list of fictional actions befor
 The latest update names the room and the next person responsible. The same room plan drives both views. Painting and inspection have separate counts, and the cost breakdown shows where the extra £270 came from. If the connection drops, the last successful check stays visible while the browser retries.
 
 The QR code is drawn locally using [qrcode-generator 2.0.4](public/vendor/LICENSE.txt). No external QR service receives the session link. The copyable link still works if the QR module is unavailable.
+
+### Did the job make the expected profit?
+
+[Replay accounts](https://danieloconnor-ai.github.io/contractor-os-demo/review.html) or close the job to carry its room count into a separate fictional exercise. Collect the deposit, settle two instalments and vary the unplanned hours. The default three-room job earns £300 against £420 planned. The replay never changes the actual walkthrough invoice or sends costs to a phone.

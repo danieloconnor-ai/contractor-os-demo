@@ -87,6 +87,12 @@ function draw(focus=false){
     h('p',{id:'help'},help),summary,h('div',{class:'rows'},rows),
     h('div',{role:'alert',id:'notice'}),h('div',{class:'actions'},actions),
     !job.closed&&h('p',{class:'next'},h('strong',{},'Up next'),' ',next));
+  if(job.closed){
+    const link=document.createElement('a');
+    link.href='review.html?rooms='+job.rooms;
+    link.textContent='Replay these rooms with a deposit and review profit →';
+    $('task').append(link);
+  }
   if($('reviewLink')&&approvalLink){
    $('reviewLink').href=approvalLink;
    drawQR(approvalLink,undefined,'approvalQR').catch(()=>{});

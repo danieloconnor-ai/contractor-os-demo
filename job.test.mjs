@@ -183,3 +183,15 @@ test('Rendering treats markup as text and rejects arbitrary tags, attributes and
  assert.throws(()=>h('div',{onclick:'example'}));
  assert.throws(()=>displayText({tag:'div',attrs:{},children:[]}));
 });
+
+import {review} from './public/margin.mjs';
+test('Deposit, variation, partial settlement and cost overrun',()=>{
+  const r=review(3,4,120,true,2);
+  assert.equal(r.final,113250);
+  assert.equal(r.due,56625);
+  assert.equal(r.profit,30000);
+  assert.equal(review(3,4,120,true,3).due,0);
+  assert.equal(review(2,0,60,false,0).profit,33000);
+  assert.ok(review(2,16,120,false,3).profit<0);
+  assert.throws(()=>review(2,-1,60,false,1),RangeError);
+});

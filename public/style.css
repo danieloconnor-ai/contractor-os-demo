@@ -192,3 +192,12 @@ figcaption{font-size:14px;color:#455e63}
 .pair summary{padding:12px 0;color:#006657;font-weight:600}
 .pair button,.gallery button,[data-report]{width:100%;margin-top:6px}
 .repair{padding:10px;background:#fff2d8;color:#713f0a}
+
+.ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));gap:18px}
+.ledger section{padding:clamp(16px,3vw,34px);background:white;border:1px solid var(--rule);border-radius:16px}
+.ledger p,.ledger label{display:block;padding:12px 0;border-bottom:1px solid var(--rule)}
+.ledger b{display:inline-block;color:var(--green);font-variant-numeric:tabular-nums}
+.ledger h2,.ledger button,.ledger progress{margin:18px 0}
+.ledger input,.ledger progress{accent-color:var(--green)}
+.ledger input[type=range],.ledger progress{width:100%}
+#note{padding:16px;background:#e4f3ec;border-left:4px solid var(--green)}

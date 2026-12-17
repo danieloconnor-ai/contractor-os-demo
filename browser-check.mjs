@@ -52,8 +52,21 @@ try {
    await page.locator('[data-review=acceptWork]').press('Enter');
    await step('close');
    assert.match(await page.innerText('#task'),/£1,350/);
+   assert.equal(await page.getAttribute('#task a[href^="review"]','href'),'review.html?rooms=3');
    const [file]=await Promise.all([page.waitForEvent('download'),page.click('[data-report]')]);
    assert.match(await readFile(await file.path(),'utf8'),/Studio · Missed patch/);
+  }
+  if(mode==='journey'){
+   await page.goto(origin+'/review.html');
+   await page.locator('#collect').press('Enter');
+   await page.locator('#collect').click();
+   assert.equal(await page.innerText('#due'),'£566.25');
+   assert.ok(await page.isDisabled('#extra'));
+   await page.click('#collect');
+   assert.equal(await page.innerText('#due'),'£0');
+   await page.locator('#hours').press('End');
+   assert.match(await page.innerText('#profit'),/-60/);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
   await page.close();
  }
