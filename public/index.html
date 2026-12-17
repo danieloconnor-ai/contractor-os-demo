@@ -17,7 +17,8 @@
 <body>
 <header><div class="wrap bar"><div class="logo"><i aria-hidden="true"></i>Contractor <b>OS</b></div><button id="reset">Start again</button></div></header>
 <main class="wrap">
-<div class="intro"><div><p class="label">Interactive walkthrough</p><h1>Rowan House</h1></div><p><strong>Can you close a decorating job at a profit?</strong> Create a quote and add the office to try approval on your phone. Then paint, inspect and collect payment. Fictional job. <a href="review.html">Skip to the margin simulator →</a></p></div>
+<div class="intro"><div><p class="label">Interactive walkthrough</p><h1>Rowan House</h1></div><p><strong>Can you close a decorating job at a profit?</strong> Add the office to a fictional quote. Approve it here or on your phone, then compare profit after payment.</p></div>
+<nav class="shortcuts" aria-label="Choose a starting point"><a href="#task">Start the job ↓</a><a href="review.html">Try the margin simulator →</a></nav>
 <details id="sharing">
 <summary>Watch this job on a second device</summary>
 <p>This link is read-only. For approvals, create a quote and add the office instead. Start a link, then scan the code on your phone to follow along as the client. Anyone with the link can view this fictional job for 30 minutes.</p>
@@ -29,10 +30,10 @@
 <p id="connection" role="status"></p>
 </details>
 <ol role="list" id="rail" aria-label="Walkthrough steps"></ol>
-<div class="layout"><section id="task" aria-labelledby="question"></section><aside aria-label="Job record"><div id="plan"></div><div id="record"></div></aside></div>
+<div class="layout"><section id="task" tabindex="-1" aria-labelledby="question"></section><aside aria-label="Job record"><div id="plan"></div><div id="record"></div></aside></div>
 <noscript>Enable JavaScript to run this fictional job.</noscript>
 <details><summary>How this demo works</summary><p>I built this example to show what happens when a job changes hands. Try adding the office, approving the original price, or closing with a balance due. By default the job runs locally. Starting a client link stores fictional actions on Cloudflare. Refreshing clears your controls. The last shared view stays available until expiry unless you end sharing. The roles illustrate responsibilities and don’t sign you in. Prices are illustrative and exclude VAT.</p></details>
 </main>
-<footer class="wrap"><span>Daniel O’Connor</span><a href="https://github.com/danieloconnor-ai/contractor-os-demo">View source</a><a href="https://www.linkedin.com/in/danieloconnor-ai/">LinkedIn ↗</a></footer>
+<footer class="wrap"><span>Daniel O’Connor</span><a href="https://github.com/danieloconnor-ai#try-the-demos">More demos</a><a href="https://github.com/danieloconnor-ai/contractor-os-demo">View source</a><a href="https://www.linkedin.com/in/danieloconnor-ai/">LinkedIn ↗</a></footer>
 <dialog aria-labelledby="confirm"><h2 id="confirm">Start this job again?</h2><p>This clears your choices and the job record.</p><form method="dialog"><button>Keep working</button><button value="reset" class="go">Start again</button></form></dialog>
 </body></html>

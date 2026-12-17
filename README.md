@@ -54,3 +54,7 @@ The QR code is drawn locally using [qrcode-generator 2.0.4](public/vendor/LICENS
 ### Did the job make the expected profit?
 
 [Replay accounts](https://danieloconnor-ai.github.io/contractor-os-demo/review.html) or close the job to carry its room count into a separate fictional exercise. Collect the deposit, settle two instalments and vary the unplanned hours. The default three-room job earns £300 against £420 planned. The replay never changes the actual walkthrough invoice or sends costs to a phone.
+
+## First visit on a single screen
+
+Choose **Create quote for client**, **Add office**, then **Approve here**. Alternate painting and signing off each room. Issue the invoice, record half and try closing. The balance keeps the job open. Pay the rest, accept the rooms and close. Open the payment replay and compare zero and four extra hours. The extra time costs £120 in this fictional exercise.

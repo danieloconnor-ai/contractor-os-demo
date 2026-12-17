@@ -41,7 +41,7 @@ function screen(){
   }
   if(closed) return ['Job complete','Job closed and paid','Every room was signed off and the receipts match the invoice. You can review the steps in the job history.',[row('Invoice paid',total),row('Balance','£0')],[download,button('restart','Try another route')]];
   switch(step){
-    case 0:return ['Surveyor','Price the two rooms','The client wants Reception and the Studio painted. We’ve measured the walls and priced them at £18 per m². Check the total, then create the quote.',[items,row('Quote total',total)],button('survey','Create quote for client',true)];
+    case 0:return ['Surveyor','Price the two rooms','Check the two rooms at £18 per m², then create the quote below. You can play both sides on this screen.',[items,row('Quote total',total)],button('survey','Create quote for client',true)];
     case 1:return [rooms===2?'Client':'Contractor',rooms===2?'Which rooms do you want painted?':'Ask the client about the office',rooms===2?'You’re the client now. Add the office to see a revised quote, or approve the original two rooms.':'The office adds £270. Create a decision link for a second device, or play the client yourself. This is a fictional quote.',rooms===2?[items,row('Quote 1',total)]:[row('Quote 1 · two rooms',gbp(cost(2))),row('Office · 15 m²','+£270'),row('Quote 2 · three rooms',total)],rooms===2?[button('add','Add office · +£270',true),button('approve1','Approve two rooms · '+total)]:[button('invite','Request approval on phone',true),button('approve2','Approve here · '+total),button('approve1','Try quote 1 · '+gbp(cost(2)))]];
     case 2:{
       const name=areas[signed].name;

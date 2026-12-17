@@ -9,11 +9,12 @@
 <body><header><div class="wrap bar"><strong>Contractor OS</strong><a href="./">Run the full job ↗</a></div></header>
 <main class="wrap">
 <div class="intro"><div><p class="label">Rowan House / Accounts</p><h1>Did we make the margin?</h1></div>
-<p>Fictional payment replay, separate from the job record. All amounts exclude VAT. Try paying in full, then change the hours.</p></div>
+<p>Record the deposit, then both payments. Compare zero extra hours with four. How much profit did the extra time cost? This separate exercise uses fictional figures excluding VAT.</p></div>
 <div class="ledger">
 <section><p class="label">01 / Signed scope</p><h2 id="scope"></h2>
 <p>Original quote <b id="quote"></b></p>
 <label><input type="checkbox" checked id="extra"> Client approved a door repaint (+£120, including two hours of work)</label>
+<small id="scopeHelp"></small>
 <p>Agreed total <b id="revenue"></b></p>
 <p>Deposit invoice · 25% of quote <b id="deposit"></b></p>
 <p>Final invoice <b id="final"></b></p>
@@ -29,6 +30,6 @@
 <p>Materials <b id="materials"></b></p>
 <p>Estimated profit <b><span id="estimate"></span> · <span id="planned"></span></b></p>
 <p>Actual profit <b><span id="profit"></span> · <span id="actual"></span></b></p>
-<progress id="bar" max="1" aria-label="Positive margin"></progress>
+<p id="variance"></p>
 <div role="status" id="note"></div></section></div>
 </main><footer class="wrap"><a href="../quote-revision-demo/">Try a disputed quote →</a><a href="../client-handover-portal/live.html">Try the client portal →</a></footer></body></html>

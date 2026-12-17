@@ -15,8 +15,11 @@ function draw(){
   el('time').textContent=hours+' h';
   el('planned').textContent=pct(r.planned);
   el('actual').textContent=pct(r.margin);
-  el('bar').value=Math.max(0,r.margin);
+  const points=Math.round((r.margin-r.planned)*1000)/10;
+  el('variance').textContent=points===0?'Margin matches plan.':
+    'Margin is '+Math.abs(points).toFixed(1)+' percentage points '+(points>0?'above':'below')+' plan.';
   el('extra').disabled=receipts>=2;
+  el('scopeHelp').textContent=receipts>=2?'Final invoice locked. Replay payments to change the scope.':'Change the scope before paying the final invoice.';
   el('collect').textContent=['Record deposit','Pay half the final invoice','Settle remaining balance','Replay payments'][receipts];
   const delta=r.profit-r.estimate;
   el('note').textContent=(r.due?'Payment outstanding. ':'Paid in full. ')+

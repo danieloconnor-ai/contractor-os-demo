@@ -25,6 +25,8 @@ try {
   await page.goto(origin+'/index.html');
   await page.waitForSelector('[data-action=survey]');
   const elapsed=performance.now()-start;
+  await page.locator('.shortcuts a[href="#task"]').press('Enter');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'task');
   console.log('Local first action',width,Math.round(elapsed),'ms');
   assert.ok(elapsed<5000);
   const step=async action=>{
@@ -64,7 +66,13 @@ try {
    assert.ok(await page.isDisabled('#extra'));
    await page.click('#collect');
    assert.equal(await page.innerText('#due'),'£0');
+   await page.locator('#hours').press('Home');
+   assert.equal(await page.innerText('#profit'),'£420');
    await page.locator('#hours').press('End');
+   assert.equal(await page.innerText('#due'),'£0');
+   assert.match(await page.innerText('#variance'),/below plan/);
+   await page.click('#collect');
+   assert.ok(await page.isEnabled('#extra'));
    assert.match(await page.innerText('#profit'),/-60/);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }

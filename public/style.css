@@ -197,7 +197,12 @@ figcaption{font-size:14px;color:#455e63}
 .ledger section{padding:clamp(16px,3vw,34px);background:white;border:1px solid var(--rule);border-radius:16px}
 .ledger p,.ledger label{display:block;padding:12px 0;border-bottom:1px solid var(--rule)}
 .ledger b{display:inline-block;color:var(--green);font-variant-numeric:tabular-nums}
-.ledger h2,.ledger button,.ledger progress{margin:18px 0}
-.ledger input,.ledger progress{accent-color:var(--green)}
-.ledger input[type=range],.ledger progress{width:100%}
+.ledger h2,.ledger button{margin:18px 0}
+.ledger input{accent-color:var(--green)}
+.ledger input[type=range]{width:100%}
 #note{padding:16px;background:#e4f3ec;border-left:4px solid var(--green)}
+
+.shortcuts{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.2rem;margin-bottom:.8rem}
+.shortcuts a{display:inline-block;padding:.7rem 0;color:var(--green);font-weight:650}
+.shortcuts a:first-child{padding:.65rem .9rem;background:var(--green);color:white;border-radius:8px}
+#task:target{scroll-margin-top:1rem}
